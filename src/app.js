@@ -3,11 +3,14 @@ import { requestID } from "./middleware/requestId.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { productRouter } from "./routes/products.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import helmet from "helmet";
 
 
 export function CreateApp(){
     const app = express();
-    app.disable('X-powered-by');
+
+    // helmet module to attach set of response headers to prevent some vulnerabilities
+    app.use(helmet());
 
     // cross-cutting middleware
     app.use(express.json({limit : '100kb'}));
