@@ -8,7 +8,6 @@ export const validateSchema = (schema) =>  (req, res, next) => {
 
         // returns {success : true, data } -> no error. otherwise { success : false, error }
         let result = schema[part].safeParse(req[part]);
-        console.log(`\nresult : ${result.data.id}\n`)
 
         if(!result.success){
             throw new AppError(422, 'Validation failed', result.error.issues.map(
