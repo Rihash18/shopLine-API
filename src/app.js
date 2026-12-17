@@ -3,7 +3,9 @@ import { requestID } from "./middleware/requestId.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { productRouter } from "./routes/products.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { randomUUID } from 'node:crypto'
 import helmet from "helmet";
+import { pinoHttp } from "pino-http";
 
 
 export function CreateApp(){
@@ -14,8 +16,14 @@ export function CreateApp(){
 
     // cross-cutting middleware
     app.use(express.json({limit : '100kb'}));
-    app.use(requestID);
-    app.use(requestLogger);
+    app.use(pinoHttp({
+        autoLogging : false,
+        genReqId : (req, res) => {
+            const id = req.headers['X-Request-Id'] || randomUUID();
+            res.setHeader('X-Request-Id', id);
+            return id;
+        }
+    }))
 
     // routes
     app.get('/health', (req, res) => res.status(200).json({
