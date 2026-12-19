@@ -1,6 +1,4 @@
 import express from "express";
-import { requestID } from "./middleware/requestId.js";
-import { requestLogger } from "./middleware/requestLogger.js";
 import { productRouter } from "./routes/products.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { randomUUID } from 'node:crypto'
