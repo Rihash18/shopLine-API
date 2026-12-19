@@ -3,6 +3,7 @@ import {badRequest, notFound} from '../errors.js'
 import { productStore } from "../store.js";
 import { validateSchema } from "../middleware/validate.js";
 import {createProductBody, idParams, listProductQuery, updateProductBody} from "../schema/products.js";
+import { pageOf } from "../pagination/keyset.js";
 
 export const productRouter = Router();
 
@@ -18,17 +19,11 @@ productRouter.get('/', validateSchema({ query : listProductQuery}), (req, res) =
     if(maxPrice !== undefined) list = list.filter(p => p.price <= maxPrice);
     if(sort !== undefined) list = [...list].sort((a, b) => (sort === 'price') ? a.price - b.price : a.name.localeCompare(b.name));
 
-    //slicing data 
-    const startIdx = (page - 1) * limit;
-    const endIdx = page * limit;
+    const after = req.valid.query.after ?? undefined;
+    console.log(`\nafter : ${after}\n`);
 
-    res.status(200).json({
-        data : list.slice(startIdx, endIdx),
-        page : page,
-        limit : limit,
-        total : list.length
-    })
-})
+    res.status(200).json(pageOf(list, { limit, after }))
+});
 
 
 // path parameter : GET /products/:id 
